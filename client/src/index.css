@@ -1,0 +1,560 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =========================
+   RESET
+========================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "Geist Variable", sans-serif;
+}
+
+body {
+  font-family: "Geist Variable", sans-serif;
+  background: #080b0a;
+  color: white;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* =========================
+   NILA FOODS COLORS
+========================= */
+
+:root {
+  --color-primary: #2d6a4f;
+  --color-primary-dark: #1b4332;
+  --color-secondary: #40916c;
+  --color-accent: #a7ff9b;
+
+  --color-bg: #080b0a;
+  --color-surface: #101413;
+  --color-text: #ffffff;
+  --color-text-muted: #a1a1aa;
+  --color-border: rgba(255, 255, 255, 0.12);
+
+  --radius: 0.625rem;
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+/* =========================
+   SHADCN THEME
+========================= */
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Geist Variable', sans-serif;
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-destructive: var(--destructive);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* =========================
+   BASE
+========================= */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* =========================
+   GENERAL LAYOUT
+========================= */
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* =========================
+   FULL SITE BACKGROUND
+========================= */
+
+.site-layout {
+  position: relative;
+  min-height: 100vh;
+  background: #080b0a;
+}
+
+.site-background {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.site-background > * {
+  width: 100%;
+  height: 100%;
+}
+
+.site-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+/* =========================
+   PAGE
+========================= */
+
+.page {
+  position: relative;
+  z-index: 2;
+
+  min-height: calc(100vh - 160px);
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+
+  padding-top: 110px;
+  padding-bottom: 80px;
+}
+
+/* =========================
+   LOGIN FORM WRAPPER
+========================= */
+
+.page > div {
+  width: 100%;
+  max-width: 480px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  position: relative;
+  z-index: 5;
+}
+
+/* =========================
+   LOGIN CARD
+========================= */
+
+.page > div > .card,
+.page > div > div:first-child {
+  width: 100%;
+
+  background: rgba(10, 13, 12, 0.94) !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+
+  border-radius: 14px !important;
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(0, 0, 0, 0.25);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  overflow: hidden;
+}
+
+/* =========================
+   LOGIN CARD HEADER
+========================= */
+
+.page .card-header {
+  padding: 28px 28px 18px !important;
+  text-align: center;
+}
+
+.page .card-title {
+  color: #ffffff !important;
+  font-size: 26px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em;
+}
+
+.page .card-description {
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.58) !important;
+  font-size: 15px;
+}
+
+/* =========================
+   CARD CONTENT
+========================= */
+
+.page .card-content {
+  padding: 0 28px 28px !important;
+}
+
+/* =========================
+   SOCIAL LOGIN BUTTONS
+========================= */
+
+.page button {
+  min-height: 44px;
+
+  border-radius: 8px !important;
+
+  font-size: 15px;
+  font-weight: 550;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.page button:hover {
+  transform: translateY(-1px);
+}
+
+.page button[type="button"] {
+  width: 100%;
+
+  background: rgba(255, 255, 255, 0.045) !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+
+  color: white !important;
+}
+
+.page button[type="button"]:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* =========================
+   SEPARATOR
+========================= */
+
+.page [data-slot="separator"] {
+  margin: 8px 0 !important;
+
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+.page [data-slot="separator"]::before,
+.page [data-slot="separator"]::after {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* =========================
+   LABELS
+========================= */
+
+.page label {
+  color: rgba(255, 255, 255, 0.9) !important;
+
+  font-size: 14px;
+  font-weight: 550;
+}
+
+/* =========================
+   INPUTS
+========================= */
+
+.page input {
+  width: 100%;
+
+  height: 46px;
+
+  background: rgba(255, 255, 255, 0.045) !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+
+  border-radius: 8px !important;
+
+  color: white !important;
+
+  font-size: 15px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.page input::placeholder {
+  color: rgba(255, 255, 255, 0.32) !important;
+}
+
+.page input:focus {
+  background: rgba(255, 255, 255, 0.06) !important;
+
+  border-color: rgba(167, 255, 155, 0.55) !important;
+
+  box-shadow: 0 0 0 3px rgba(167, 255, 155, 0.08) !important;
+
+  outline: none;
+}
+
+/* =========================
+   FORGOT PASSWORD
+========================= */
+
+.page a {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.page a:hover {
+  color: #a7ff9b;
+}
+
+/* =========================
+   LOGIN BUTTON
+========================= */
+
+.page button[type="submit"] {
+  width: 100%;
+
+  height: 46px;
+
+  margin-top: 4px;
+
+  background: #a7ff9b !important;
+
+  color: #071008 !important;
+
+  border: none !important;
+
+  font-weight: 650;
+
+  box-shadow: none;
+}
+
+.page button[type="submit"]:hover {
+  background: #b4ffa9 !important;
+
+  box-shadow:
+    0 6px 20px rgba(167, 255, 155, 0.15);
+}
+
+/* =========================
+   SIGN UP TEXT
+========================= */
+
+.page .card-content .text-center {
+  margin-top: 4px;
+
+  color: rgba(255, 255, 255, 0.5) !important;
+
+  font-size: 14px;
+}
+
+.page .card-content .text-center a {
+  color: #a7ff9b !important;
+}
+
+/* =========================
+   TERMS & PRIVACY
+========================= */
+
+.page > div > .text-center:last-child {
+  max-width: 420px;
+
+  margin: 0 auto;
+
+  color: rgba(255, 255, 255, 0.42) !important;
+
+  font-size: 12px;
+
+  line-height: 1.6;
+
+  text-align: center;
+}
+
+.page > div > .text-center:last-child a {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+  .page {
+    padding: 95px 16px 60px;
+  }
+
+  .page > div {
+    max-width: 460px;
+  }
+
+  .page .card-header {
+    padding: 24px 22px 16px !important;
+  }
+
+  .page .card-content {
+    padding: 0 22px 24px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding-top: 85px;
+  }
+
+  .page > div {
+    max-width: 100%;
+  }
+
+  .page .card-title {
+    font-size: 23px !important;
+  }
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
