@@ -22,8 +22,10 @@ const ProductDetailPage = () => {
   if (!currentProduct) return null;
 
   return (
-    <div className="page container">
-      <ProductDetail product={currentProduct} />
+    <div className="page">
+      <div className="container" style={{ maxWidth: '1000px' }}>
+        <ProductDetail product={currentProduct} />
+      </div>
     </div>
   );
 };

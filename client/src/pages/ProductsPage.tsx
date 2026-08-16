@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchProducts } from '../store/slices/productSlice';
@@ -16,6 +16,7 @@ const ProductsPage = () => {
 
   const [category, setCategory] = useState(searchParams.get('category') || '');
   const [search, setSearch] = useState(searchParams.get('search') || '');
+  const [sortBy, setSortBy] = useState(searchParams.get('sort') || '');
   const page = Number(searchParams.get('page')) || 1;
 
   useEffect(() => {
@@ -28,12 +29,17 @@ const ProductsPage = () => {
 
   const handleCategoryChange = (catId: string) => {
     setCategory(catId);
-    setSearchParams({ ...(catId && { category: catId }), ...(search && { search }) });
+    setSearchParams({ ...(catId && { category: catId }), ...(search && { search }), ...(sortBy && { sort: sortBy }) });
   };
 
   const handleSearch = (query: string) => {
     setSearch(query);
-    setSearchParams({ ...(category && { category }), ...(query && { search: query }) });
+    setSearchParams({ ...(category && { category }), ...(query && { search: query }), ...(sortBy && { sort: sortBy }) });
+  };
+
+  const handleSortChange = (sort: string) => {
+    setSortBy(sort);
+    setSearchParams({ ...(category && { category }), ...(search && { search }), ...(sort && { sort }) });
   };
 
   const handlePageChange = (newPage: number) => {
@@ -41,31 +47,64 @@ const ProductsPage = () => {
       page: String(newPage),
       ...(category && { category }),
       ...(search && { search }),
+      ...(sortBy && { sort: sortBy }),
     });
   };
 
+  // Client-side sorting
+  const sortedProducts = useMemo(() => {
+    if (!sortBy) return products;
+
+    const sorted = [...products];
+
+    switch (sortBy) {
+      case 'price-asc':
+        return sorted.sort((a, b) => a.price - b.price);
+      case 'price-desc':
+        return sorted.sort((a, b) => b.price - a.price);
+      case 'name-asc':
+        return sorted.sort((a, b) => a.name.localeCompare(b.name));
+      case 'name-desc':
+        return sorted.sort((a, b) => b.name.localeCompare(a.name));
+      case 'newest':
+        return sorted.reverse(); // Assuming products come newest first from API
+      default:
+        return sorted;
+    }
+  }, [products, sortBy]);
+
   return (
     <div className="page">
-      <div className="container">
+      <div className="container" style={{ maxWidth: '1400px' }}>
         <h1 className="page-title">All Products</h1>
         <ProductFilter
           categories={categories}
           selectedCategory={category}
           onCategoryChange={handleCategoryChange}
           onSearch={handleSearch}
+          onSortChange={handleSortChange}
         />
         {loading ? (
-          <div className="content-card">
+          <div
+            style={{
+              background: 'rgba(16, 20, 19, 0.85)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
+              borderRadius: '1rem',
+              padding: '3rem',
+              textAlign: 'center',
+              backdropFilter: 'blur(12px)',
+            }}
+          >
             <Loader />
           </div>
-        ) : products.length === 0 ? (
+        ) : sortedProducts.length === 0 ? (
           <div className="empty-state">
             <h2>No Products Found</h2>
             <p>Try adjusting your filters or search terms.</p>
           </div>
         ) : (
           <>
-            <ProductGrid products={products} />
+            <ProductGrid products={sortedProducts} />
             {pagination.pages > 1 && (
               <Pagination
                 page={pagination.page}
