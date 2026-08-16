@@ -19,12 +19,12 @@ const Footer = () => (
             <Link to="/products">All Products</Link>
           </li>
           <li>
-            <Link to="/products?category=powders">
+            <Link to="/products">
               Natural Powders
             </Link>
           </li>
           <li>
-            <Link to="/products?category=oils">
+            <Link to="/products">
               Essential Oils
             </Link>
           </li>

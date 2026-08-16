@@ -42,11 +42,13 @@ const CheckoutPage = () => {
   };
 
   return (
-    <div className="page container">
-      <h1 className="page-title">Checkout</h1>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '2rem' }}>
-        <CheckoutForm onSubmit={handleSubmit} loading={loading} />
-        <OrderSummary />
+    <div className="page">
+      <div className="container">
+        <h1 className="page-title">Checkout</h1>
+        <div className="checkout-grid">
+          <CheckoutForm onSubmit={handleSubmit} loading={loading} />
+          <OrderSummary />
+        </div>
       </div>
     </div>
   );
