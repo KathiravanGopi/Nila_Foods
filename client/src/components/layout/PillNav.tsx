@@ -6,6 +6,7 @@ export type PillNavItem = {
     label: string;
     href: string;
     ariaLabel?: string;
+    onClick?: () => void;
 };
 
 interface PillNavProps {
@@ -215,7 +216,7 @@ const PillNav: React.FC<PillNavProps> = ({
           backdrop-blur-xl
         "
                 style={{
-                    background: 'rgba(10, 12, 12, 0.88)',
+                    background: pillColor,
                 }}
             >
                 {/* LOGO */}
@@ -315,7 +316,7 @@ const PillNav: React.FC<PillNavProps> = ({
                         block
                       "
                                             style={{
-                                                color: '#111216',
+                                                color: hoveredPillTextColor,
                                             }}
                                         >
                                             {item.label}
@@ -375,6 +376,7 @@ const PillNav: React.FC<PillNavProps> = ({
                                                     : 'transparent',
                                                 color: pillTextColor,
                                             }}
+                                            onClick={(event) => { if (item.onClick) { event.preventDefault(); item.onClick(); } }}
                                             onMouseEnter={() =>
                                                 handleEnter(index)
                                             }
@@ -394,6 +396,7 @@ const PillNav: React.FC<PillNavProps> = ({
                                                     : 'transparent',
                                                 color: pillTextColor,
                                             }}
+                                            onClick={(event) => { if (item.onClick) { event.preventDefault(); item.onClick(); } }}
                                             onMouseEnter={() =>
                                                 handleEnter(index)
                                             }
@@ -450,14 +453,14 @@ const PillNav: React.FC<PillNavProps> = ({
             backdrop-blur-xl
           "
                     style={{
-                        background: 'rgba(10,12,12,0.96)',
+                        background: baseColor,
                     }}
                 >
                     {items.map((item) => (
                         <Link
                             key={item.href}
                             to={item.href}
-                            onClick={() => setMobileOpen(false)}
+                            onClick={(event) => { setMobileOpen(false); if (item.onClick) { event.preventDefault(); item.onClick(); } }}
                             className="
                 block
                 px-5

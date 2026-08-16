@@ -5,6 +5,7 @@ import categoryReducer from './slices/categorySlice';
 import orderReducer from './slices/orderSlice';
 import productReducer from './slices/productSlice';
 import uiReducer from './slices/uiSlice';
+import adminReducer from './slices/adminSlice';
 
 export const store = configureStore({
   reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
     categories: categoryReducer,
     orders: orderReducer,
     ui: uiReducer,
+    admin: adminReducer,
   },
 });
 

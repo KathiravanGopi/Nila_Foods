@@ -55,12 +55,21 @@ const login = async (req, res) => {
   }
 
   const user = await User.findOne({ email }).select('+password');
-  if (!user || !(await user.comparePassword(password))) {
+  if (!user || !user.isActive || !(await user.comparePassword(password))) {
     throw new AppError('Invalid email or password', 401);
   }
 
   res.json(authResponse(user));
 };
+
+const adminLogin = async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) throw new AppError('Please provide email and password', 400);
+  const user = await User.findOne({ email, role: 'admin' }).select('+password');
+  if (!user || !user.isActive || !(await user.comparePassword(password))) throw new AppError('Invalid admin credentials', 401);
+  res.json(authResponse(user));
+};
+const logout = async (_req, res) => res.json({ success: true, message: 'Logged out. Discard the JWT on the client.' });
 
 const googleStates = new Map();
 
@@ -193,4 +202,4 @@ const requestPasswordReset = async (req, res) => {
   });
 };
 
-module.exports = { register, login, googleAuth, googleCallback, getMe, updateProfile, requestPasswordReset };
+module.exports = { register, login, adminLogin, logout, googleAuth, googleCallback, getMe, updateProfile, requestPasswordReset };

@@ -1,5 +1,8 @@
+import { useState, type FormEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { useDispatch, useSelector } from "react-redux"
 import { cn } from "../../lib/utils"
-import { Button } from "../../components/ui/button"
+import { Button } from "../components/ui/button"
 import {
   Card,
   CardContent,
@@ -13,13 +16,41 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "../../components/ui/field"
-import { Input } from "../../components/ui/input"
+} from "../components/ui/field"
+import { Input } from "../components/ui/input"
+import { clearError, login } from '../store/slices/authSlice'
+import type { AppDispatch, RootState } from '../store'
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const dispatch = useDispatch<AppDispatch>()
+  const navigate = useNavigate()
+  const { loading, error } = useSelector((state: RootState) => state.auth)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setFormError(null)
+    dispatch(clearError())
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') ?? '').trim()
+    const password = String(formData.get('password') ?? '')
+
+    if (!email || !password) {
+      setFormError('Enter your email and password to continue.')
+      return
+    }
+
+    try {
+      await dispatch(login({ email, password })).unwrap()
+      navigate('/')
+    } catch {
+      // The server message is stored in the auth slice.
+    }
+  }
+
   return (
     <div
       className={cn(
@@ -39,7 +70,7 @@ export function LoginForm({
           backdrop-blur-xl
         "
       >
-        <CardHeader className="space-y-2 px-8 pt-8 pb-6 text-center">
+        <CardHeader className="space-y-2 px-8 pt-9 pb-7 text-center">
           <CardTitle className="text-3xl font-semibold tracking-tight text-white">
             Welcome back
           </CardTitle>
@@ -49,9 +80,9 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="px-8 pb-8">
-          <form>
-            <FieldGroup className="gap-5">
+        <CardContent className="px-8 pb-10">
+          <form onSubmit={handleSubmit} noValidate>
+            <FieldGroup className="gap-6">
 
               {/* Apple + Google */}
               <Field className="gap-3">
@@ -124,6 +155,7 @@ export function LoginForm({
 
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   placeholder="m@example.com"
                   required
@@ -149,8 +181,8 @@ export function LoginForm({
                     Password
                   </FieldLabel>
 
-                  <a
-                    href="#"
+                  <Link
+                    to="/forgot-password"
                     className="
                       text-sm
                       text-white/55
@@ -160,11 +192,12 @@ export function LoginForm({
                     "
                   >
                     Forgot your password?
-                  </a>
+                  </Link>
                 </div>
 
                 <Input
                   id="password"
+                  name="password"
                   type="password"
                   required
                   className="
@@ -180,8 +213,12 @@ export function LoginForm({
 
               {/* Login */}
               <Field className="gap-3 pt-1">
+                {(formError || error) && (
+                  <p className="text-center text-sm text-red-300" role="alert">{formError || error}</p>
+                )}
                 <Button
                   type="submit"
+                  disabled={loading}
                   className="
                     h-11 w-full
                     bg-[#acff9f]
@@ -190,7 +227,7 @@ export function LoginForm({
                     hover:bg-[#9df08f]
                   "
                 >
-                  Login
+                  {loading ? 'Signing in…' : 'Login'}
                 </Button>
 
                 <FieldDescription className="text-center text-sm text-white/50">

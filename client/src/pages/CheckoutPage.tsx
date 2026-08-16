@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { selectCartItems } from '../store/slices/cartSlice';
 import { createOrder, clearCurrentOrder } from '../store/slices/orderSlice';
@@ -15,15 +15,9 @@ const CheckoutPage = () => {
   const items = useAppSelector(selectCartItems);
   const { loading } = useAppSelector((state) => state.orders);
 
-  if (!isAuthenticated) {
-    navigate('/login');
-    return null;
-  }
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
 
-  if (items.length === 0) {
-    navigate('/cart');
-    return null;
-  }
+  if (items.length === 0) return <Navigate to="/cart" replace />;
 
   const handleSubmit = async (data: {
     shippingAddress: Address;

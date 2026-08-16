@@ -37,6 +37,8 @@ const userSchema = new mongoose.Schema(
       default: 'customer',
     },
     addresses: [addressSchema],
+    profileImage: String,
+    isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
 );

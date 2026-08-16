@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchMyOrders } from '../store/slices/orderSlice';
 import useAuth from '../hooks/useAuth';
-import Loader from '../components/common/Loader';
+// import Loader from '../components/common/Loader';
 
 const OrderHistoryPage = () => {
   const dispatch = useAppDispatch();
@@ -20,7 +20,7 @@ const OrderHistoryPage = () => {
     <div className="page container">
       <h1 className="page-title">My Orders</h1>
       {loading ? (
-        <Loader />
+        <p className="text-white/60">Loading your orders…</p>
       ) : orders.length === 0 ? (
         <p style={{ color: 'var(--color-text-muted)' }}>No orders yet.</p>
       ) : (

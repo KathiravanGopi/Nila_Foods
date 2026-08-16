@@ -11,28 +11,36 @@ const createOrder = async (req, res) => {
 
   let subtotal = 0;
   const orderItems = [];
+  const inventory = [];
 
   for (const item of items) {
     const product = await Product.findById(item.product);
     if (!product || !product.isActive) {
       throw new AppError(`Product not found: ${item.product}`, 404);
     }
-    if (product.stock < item.quantity) {
+    const variant = item.variant ? product.variants.id(item.variant) : null;
+    if (item.variant && !variant) throw new AppError(`Product variant not found: ${item.variant}`, 404);
+    const available = variant ? variant.stock : product.stock;
+    const price = variant ? variant.price : product.price;
+    if (available < item.quantity) {
       throw new AppError(`Insufficient stock for ${product.name}`, 400);
     }
 
     orderItems.push({
       product: product._id,
       name: product.name,
-      price: product.price,
+      price,
       quantity: item.quantity,
-      image: product.images[0],
+      image: product.images[0]?.url || product.images[0],
+      variant: variant?._id,
+      variantName: variant?.name,
     });
 
-    subtotal += product.price * item.quantity;
-    product.stock -= item.quantity;
-    await product.save();
+    subtotal += price * item.quantity;
+    inventory.push({ product, variant, quantity: item.quantity });
   }
+
+  for (const entry of inventory) { if (entry.variant) entry.variant.stock -= entry.quantity; else entry.product.stock -= entry.quantity; await entry.product.save(); }
 
   const shippingCost = subtotal >= 500 ? 0 : 50;
   const total = subtotal + shippingCost;
@@ -45,6 +53,7 @@ const createOrder = async (req, res) => {
     shippingCost,
     total,
     paymentMethod,
+    paymentStatus: paymentMethod === 'cash_on_delivery' ? 'cod' : 'pending',
     notes,
   });
 
