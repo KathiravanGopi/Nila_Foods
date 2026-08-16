@@ -1,0 +1,1 @@
+const router = require('express').Router(); const { home } = require('../controllers/homeController'); const { asyncHandler } = require('../utils/asyncHandler'); router.get('/', asyncHandler(home)); module.exports = router;

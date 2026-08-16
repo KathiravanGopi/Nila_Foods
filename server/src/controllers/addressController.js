@@ -1,0 +1,7 @@
+const { Address } = require('../models/Address'); const { AppError } = require('../middleware/errorHandler');
+const listAddresses = async (req, res) => res.json(await Address.find({ user: req.user.id }).sort({ isDefault: -1, createdAt: -1 }));
+const createAddress = async (req, res) => { if (req.body.isDefault) await Address.updateMany({ user: req.user.id }, { isDefault: false }); const address = await Address.create({ ...req.body, user: req.user.id }); res.status(201).json(address); };
+const updateAddress = async (req, res) => { if (req.body.isDefault) await Address.updateMany({ user: req.user.id }, { isDefault: false }); const address = await Address.findOneAndUpdate({ _id: req.params.id, user: req.user.id }, req.body, { new: true, runValidators: true }); if (!address) throw new AppError('Address not found', 404); res.json(address); };
+const deleteAddress = async (req, res) => { const address = await Address.findOneAndDelete({ _id: req.params.id, user: req.user.id }); if (!address) throw new AppError('Address not found', 404); res.json({ message: 'Address deleted' }); };
+const setDefault = async (req, res) => { const address = await Address.findOne({ _id: req.params.id, user: req.user.id }); if (!address) throw new AppError('Address not found', 404); await Address.updateMany({ user: req.user.id }, { isDefault: false }); address.isDefault = true; await address.save(); res.json(address); };
+module.exports = { listAddresses, createAddress, updateAddress, deleteAddress, setDefault };

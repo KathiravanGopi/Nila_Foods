@@ -1,0 +1,5 @@
+import { useAppSelector } from '../../store/hooks';
+import { selectCartItems, selectCartTotal } from '../../store/slices/cartSlice';
+
+const OrderSummary = () => { const items = useAppSelector(selectCartItems); const subtotal = useAppSelector(selectCartTotal); const shipping = subtotal >= 500 ? 0 : 50; const money = (value: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value); return <aside className="summary-card"><h2 className="text-xl font-semibold">Your order</h2><div className="mt-5 space-y-3">{items.map((item) => <p key={item.product._id} className="flex justify-between gap-3 text-sm text-white/65"><span>{item.product.name} × {item.quantity}</span><span>{money(item.product.price * item.quantity)}</span></p>)}</div><div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-sm"><p className="flex justify-between text-white/65"><span>Shipping</span><span>{shipping ? money(shipping) : 'Free'}</span></p><p className="flex justify-between font-semibold text-white"><span>Total</span><span>{money(subtotal + shipping)}</span></p></div></aside>; };
+export default OrderSummary;
