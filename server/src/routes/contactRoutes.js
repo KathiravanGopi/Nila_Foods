@@ -1,0 +1,1 @@
+const router = require('express').Router(); const c = require('../controllers/contactController'); const { protect, admin } = require('../middleware/auth'); const { asyncHandler } = require('../utils/asyncHandler'); router.post('/', asyncHandler(c.createEnquiry)); router.get('/', protect, admin, asyncHandler(c.listEnquiries)); module.exports = router;

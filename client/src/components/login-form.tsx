@@ -1,25 +1,55 @@
-import { cn } from "../../lib/utils"
-import { Button } from "../../components/ui/button"
+import { useState, type FormEvent } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { useDispatch, useSelector } from "react-redux"
+import { cn } from "../lib/utils"
+import { Button } from "./ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../../components/ui/card"
+} from "./ui/card"
 import {
   Field,
   FieldDescription,
   FieldGroup,
   FieldLabel,
-  FieldSeparator,
-} from "../../components/ui/field"
-import { Input } from "../../components/ui/input"
+} from "./ui/field"
+import { Input } from "./ui/input"
+import { clearError, login } from '../store/slices/authSlice'
+import type { AppDispatch, RootState } from '../store'
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const dispatch = useDispatch<AppDispatch>()
+  const navigate = useNavigate()
+  const { loading, error } = useSelector((state: RootState) => state.auth)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setFormError(null)
+    dispatch(clearError())
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') ?? '').trim()
+    const password = String(formData.get('password') ?? '')
+
+    if (!email || !password) {
+      setFormError('Enter your email and password to continue.')
+      return
+    }
+
+    try {
+      await dispatch(login({ email, password })).unwrap()
+      navigate('/')
+    } catch {
+      // The server message is stored in the auth slice.
+    }
+  }
+
   return (
     <div
       className={cn(
@@ -39,7 +69,7 @@ export function LoginForm({
           backdrop-blur-xl
         "
       >
-        <CardHeader className="space-y-2 px-8 pt-8 pb-6 text-center">
+        <CardHeader className="space-y-2 px-8 pt-9 pb-7 text-center">
           <CardTitle className="text-3xl font-semibold tracking-tight text-white">
             Welcome back
           </CardTitle>
@@ -49,40 +79,16 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
 
-        <CardContent className="px-8 pb-8">
-          <form>
-            <FieldGroup className="gap-5">
+        <CardContent className="px-8 pb-10">
+          <form onSubmit={handleSubmit} noValidate>
+            <FieldGroup className="gap-6">
 
-              {/* Apple + Google */}
+              {/* Google Login */}
               <Field className="gap-3">
                 <Button
                   variant="outline"
                   type="button"
-                  className="
-                    h-11 w-full
-                    border-white/15
-                    bg-white/[0.04]
-                    text-white
-                    hover:bg-white/[0.09]
-                    hover:text-white
-                  "
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    className="mr-2 size-5"
-                  >
-                    <path
-                      d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"
-                      fill="currentColor"
-                    />
-                  </svg>
-                  Login with Apple
-                </Button>
-
-                <Button
-                  variant="outline"
-                  type="button"
+                  onClick={() => window.location.href = '/api/auth/google'}
                   className="
                     h-11 w-full
                     border-white/15
@@ -102,16 +108,21 @@ export function LoginForm({
                       fill="currentColor"
                     />
                   </svg>
-                  Login with Google
+                  Continue with Google
                 </Button>
               </Field>
 
               {/* Separator */}
-              <FieldSeparator className="text-white/40">
-                <span className="px-2 text-xs text-white/45">
-                  Or continue with
-                </span>
-              </FieldSeparator>
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-white/15" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-[#080d0b] px-2 text-white/45">
+                    Or continue with
+                  </span>
+                </div>
+              </div>
 
               {/* Email */}
               <Field className="gap-2">
@@ -124,6 +135,7 @@ export function LoginForm({
 
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   placeholder="m@example.com"
                   required
@@ -149,8 +161,8 @@ export function LoginForm({
                     Password
                   </FieldLabel>
 
-                  <a
-                    href="#"
+                  <Link
+                    to="/forgot-password"
                     className="
                       text-sm
                       text-white/55
@@ -160,11 +172,12 @@ export function LoginForm({
                     "
                   >
                     Forgot your password?
-                  </a>
+                  </Link>
                 </div>
 
                 <Input
                   id="password"
+                  name="password"
                   type="password"
                   required
                   className="
@@ -180,8 +193,12 @@ export function LoginForm({
 
               {/* Login */}
               <Field className="gap-3 pt-1">
+                {(formError || error) && (
+                  <p className="text-center text-sm text-red-300" role="alert">{formError || error}</p>
+                )}
                 <Button
                   type="submit"
+                  disabled={loading}
                   className="
                     h-11 w-full
                     bg-[#acff9f]
@@ -190,7 +207,7 @@ export function LoginForm({
                     hover:bg-[#9df08f]
                   "
                 >
-                  Login
+                  {loading ? 'Signing in…' : 'Login'}
                 </Button>
 
                 <FieldDescription className="text-center text-sm text-white/50">

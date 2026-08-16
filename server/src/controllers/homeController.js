@@ -1,0 +1,3 @@
+const { Product } = require('../models/Product'); const { Category } = require('../models/Category');
+const home = async (_req, res) => { const [featuredProducts, newestProducts, discountedProducts, categories] = await Promise.all([Product.find({ isActive: true, $or: [{ featured: true }, { isFeatured: true }] }).limit(8).populate('category', 'name slug'), Product.find({ isActive: true }).sort({ createdAt: -1 }).limit(8).populate('category', 'name slug'), Product.find({ isActive: true, compareAtPrice: { $gt: 0 } }).limit(8).populate('category', 'name slug'), Category.find({ isActive: true }).sort({ displayOrder: 1, name: 1 })]); res.json({ success: true, data: { featuredProducts, newestProducts, discountedProducts, categories } }); };
+module.exports = { home };

@@ -9,12 +9,12 @@ const slugify = (text) =>
     .replace(/^-+|-+$/g, '');
 
 const getCategories = async (_req, res) => {
-  const categories = await Category.find().sort({ name: 1 });
+  const categories = await Category.find({ isActive: true }).sort({ displayOrder: 1, name: 1 });
   res.json(categories);
 };
 
 const getCategoryBySlug = async (req, res) => {
-  const category = await Category.findOne({ slug: req.params.slug });
+  const category = await Category.findOne({ slug: req.params.slug, isActive: true });
 
   if (!category) {
     throw new AppError('Category not found', 404);

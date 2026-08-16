@@ -9,22 +9,26 @@ const slugify = (text) =>
     .replace(/^-+|-+$/g, '');
 
 const getProducts = async (req, res) => {
-  const page = Number(req.query.page) || 1;
-  const limit = Number(req.query.limit) || 12;
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 12));
   const skip = (page - 1) * limit;
 
   const filter = { isActive: true };
 
   if (req.query.category) filter.category = req.query.category;
-  if (req.query.featured === 'true') filter.featured = true;
+  if (req.query.featured === 'true') filter.$or = [{ featured: true }, { isFeatured: true }];
+  if (req.query.productType) filter.productType = req.query.productType;
+  if (req.query.inStock === 'true') filter.stock = { $gt: 0 };
+  if (req.query.minPrice || req.query.maxPrice) filter.price = { ...(req.query.minPrice && { $gte: Number(req.query.minPrice) }), ...(req.query.maxPrice && { $lte: Number(req.query.maxPrice) }) };
   if (req.query.search) {
     filter.$text = { $search: req.query.search };
   }
 
+  const sortMap = { price_asc: { price: 1 }, price_desc: { price: -1 }, oldest: { createdAt: 1 }, newest: { createdAt: -1 }, rating: { rating: -1 } };
   const [products, total] = await Promise.all([
     Product.find(filter)
       .populate('category', 'name slug')
-      .sort({ createdAt: -1 })
+      .sort(sortMap[req.query.sort] || sortMap.newest)
       .skip(skip)
       .limit(limit),
     Product.countDocuments(filter),
@@ -35,8 +39,17 @@ const getProducts = async (req, res) => {
     page,
     pages: Math.ceil(total / limit),
     total,
+    limit,
+    totalPages: Math.ceil(total / limit),
   });
 };
+
+const getFeaturedProducts = async (req, res) => {
+  const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 8));
+  const products = await Product.find({ isActive: true, $or: [{ featured: true }, { isFeatured: true }] }).populate('category', 'name slug').sort({ createdAt: -1 }).limit(limit);
+  res.json({ products, page: 1, pages: 1, total: products.length, limit, totalPages: 1 });
+};
+const updateProductStatus = async (req, res) => { const product = await Product.findByIdAndUpdate(req.params.id, { isActive: Boolean(req.body.isActive) }, { new: true }); if (!product) throw new AppError('Product not found', 404); res.json({ success: true, data: product }); };
 
 const getProductBySlug = async (req, res) => {
   const product = await Product.findOne({ slug: req.params.slug, isActive: true }).populate(
@@ -110,4 +123,6 @@ module.exports = {
   updateProduct,
   deleteProduct,
   getAllProductsAdmin,
+  getFeaturedProducts,
+  updateProductStatus,
 };

@@ -1,0 +1,3 @@
+const mongoose = require('mongoose');
+const addressSchema = new mongoose.Schema({ user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true }, fullName: { type: String, required: true }, phone: { type: String, required: true }, addressLine1: { type: String, required: true }, addressLine2: String, town: { type: String, required: true }, district: String, state: { type: String, required: true }, pincode: { type: String, required: true }, landmark: String, addressType: { type: String, enum: ['home', 'work', 'other'], default: 'home' }, isDefault: { type: Boolean, default: false } }, { timestamps: true });
+module.exports = { Address: mongoose.model('Address', addressSchema) };

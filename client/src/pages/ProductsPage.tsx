@@ -45,20 +45,37 @@ const ProductsPage = () => {
   };
 
   return (
-    <div className="page container">
-      <h1 className="page-title">All Products</h1>
-      <ProductFilter
-        categories={categories}
-        selectedCategory={category}
-        onCategoryChange={handleCategoryChange}
-        onSearch={handleSearch}
-      />
-      {loading ? <Loader /> : <ProductGrid products={products} />}
-      <Pagination
-        page={pagination.page}
-        pages={pagination.pages}
-        onPageChange={handlePageChange}
-      />
+    <div className="page">
+      <div className="container">
+        <h1 className="page-title">All Products</h1>
+        <ProductFilter
+          categories={categories}
+          selectedCategory={category}
+          onCategoryChange={handleCategoryChange}
+          onSearch={handleSearch}
+        />
+        {loading ? (
+          <div className="content-card">
+            <Loader />
+          </div>
+        ) : products.length === 0 ? (
+          <div className="empty-state">
+            <h2>No Products Found</h2>
+            <p>Try adjusting your filters or search terms.</p>
+          </div>
+        ) : (
+          <>
+            <ProductGrid products={products} />
+            {pagination.pages > 1 && (
+              <Pagination
+                page={pagination.page}
+                pages={pagination.pages}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 };

@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import { useDispatch, useSelector } from "react-redux"
 import { cn } from "../../lib/utils"
-import { Button } from "../../components/ui/button"
+import { Button } from "../components/ui/button"
 import {
   Card,
   CardContent,
@@ -18,10 +18,10 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "../../components/ui/field"
-import { Input } from "../../components/ui/input"
-import { clearError, register } from "../../store/slices/authSlice"
-import type { AppDispatch, RootState } from "../../store"
+} from "../components/ui/field"
+import { Input } from "../components/ui/input"
+import { clearError, register } from "../store/slices/authSlice"
+import type { AppDispatch, RootState } from "../store"
 
 export function SignupForm({
   className,

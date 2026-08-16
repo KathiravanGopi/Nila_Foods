@@ -12,13 +12,14 @@ const errorHandler = (err, _req, res, _next) => {
   console.error(err);
 
   res.status(statusCode).json({
+    success: false,
     message,
     ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
   });
 };
 
 const notFound = (_req, res) => {
-  res.status(404).json({ message: 'Route not found' });
+  res.status(404).json({ success: false, message: 'Route not found' });
 };
 
 module.exports = { AppError, errorHandler, notFound };
