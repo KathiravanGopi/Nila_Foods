@@ -5,8 +5,27 @@ interface CartState {
   items: CartItem[];
 }
 
+// Load cart from localStorage
+const loadCartFromStorage = (): CartItem[] => {
+  try {
+    const saved = localStorage.getItem('cart');
+    return saved ? JSON.parse(saved) : [];
+  } catch {
+    return [];
+  }
+};
+
+// Save cart to localStorage
+const saveCartToStorage = (items: CartItem[]) => {
+  try {
+    localStorage.setItem('cart', JSON.stringify(items));
+  } catch {
+    // Silent fail if localStorage is not available
+  }
+};
+
 const initialState: CartState = {
-  items: [],
+  items: loadCartFromStorage(),
 };
 
 const cartSlice = createSlice({
@@ -22,9 +41,11 @@ const cartSlice = createSlice({
       } else {
         state.items.push({ product, quantity });
       }
+      saveCartToStorage(state.items);
     },
     removeFromCart: (state, action: PayloadAction<string>) => {
       state.items = state.items.filter((item) => item.product._id !== action.payload);
+      saveCartToStorage(state.items);
     },
     updateQuantity: (
       state,
@@ -34,9 +55,11 @@ const cartSlice = createSlice({
       if (item) {
         item.quantity = action.payload.quantity;
       }
+      saveCartToStorage(state.items);
     },
     clearCart: (state) => {
       state.items = [];
+      saveCartToStorage(state.items);
     },
   },
 });

@@ -34,16 +34,16 @@ export function LoginForm({
     setFormError(null)
     dispatch(clearError())
     const formData = new FormData(event.currentTarget)
-    const email = String(formData.get('email') ?? '').trim()
+    const emailOrPhone = String(formData.get('email') ?? '').trim()
     const password = String(formData.get('password') ?? '')
 
-    if (!email || !password) {
-      setFormError('Enter your email and password to continue.')
+    if (!emailOrPhone || !password) {
+      setFormError('Enter your email/phone and password to continue.')
       return
     }
 
     try {
-      await dispatch(login({ email, password })).unwrap()
+      await dispatch(login({ email: emailOrPhone, password })).unwrap()
       navigate('/')
     } catch {
       // The server message is stored in the auth slice.
@@ -124,20 +124,20 @@ export function LoginForm({
                 </div>
               </div>
 
-              {/* Email */}
+              {/* Email or Phone */}
               <Field className="gap-2">
                 <FieldLabel
                   htmlFor="email"
                   className="text-sm font-medium text-white"
                 >
-                  Email
+                  Email or Phone Number
                 </FieldLabel>
 
                 <Input
                   id="email"
                   name="email"
-                  type="email"
-                  placeholder="m@example.com"
+                  type="text"
+                  placeholder="m@example.com or +91 XXXXX XXXXX"
                   required
                   className="
                     h-11
