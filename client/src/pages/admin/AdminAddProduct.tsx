@@ -38,13 +38,23 @@ const AdminAddProduct = () => {
       return;
     }
 
+    // Convert base64 strings to image objects format expected by backend
+    const imageObjects = images.map(url => ({ url, altText: name }));
+
     const result = await dispatch(
       createProduct({
         name,
         description,
+        shortDescription : shortDescription || undefined,
         price,
+        compareAtPrice: compareAtPrice || undefined,
         category,
         stock,
+        sku: sku || undefined,
+        weight: weight || undefined,
+        ingredients: ingredients || undefined,
+        usageInstructions: usageInstructions || undefined,
+        images: imageObjects,
         featured,
         isActive,
       })

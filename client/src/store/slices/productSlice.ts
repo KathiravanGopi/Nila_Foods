@@ -50,18 +50,30 @@ export const fetchAdminProducts = createAsyncThunk(
   }
 );
 
+interface CreateProductData {
+  name: string;
+  description: string;
+  shortDescription?: string;
+  price: number;
+  compareAtPrice?: number;
+  category: string;
+  stock: number;
+  sku?: string;
+  weight?: string;
+  ingredients?: string;
+  usageInstructions?: string;
+  images?: {
+    url: string;
+    altText?: string;
+  }[];
+  featured?: boolean;
+  isActive?: boolean;
+}
+
 export const createProduct = createAsyncThunk(
   'products/createProduct',
   async (
-    data: {
-      name: string;
-      description: string;
-      price: number;
-      category: string;
-      stock: number;
-      featured?: boolean;
-      isActive?: boolean;
-    },
+    data: CreateProductData,
     { getState, rejectWithValue }
   ) => {
     const state = getState() as { auth: { token: string | null } };
